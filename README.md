@@ -70,6 +70,17 @@ These are rough initial figures based on older and mixed published junk shop pri
 assumed item weights. Ask a local junk shop, then update the Junk shop price list on the Home screen.
 New prices apply to new scans; saved items keep the price they were saved with.
 
+## Navigation
+
+- The in-app Back (and the phone or browser back button) undoes navigation in reverse order,
+  like a stack: the last screen opened is the first one closed.
+- The Scan tab remembers the last result. Leave and return and the same photo is still there.
+  Scan Next Item or Scan Waste Now starts a fresh camera.
+- Home, Scan, and Result fit one screen without page scrolling. Only the segregation guide area
+  on Home scrolls if the screen is small.
+- On Saved Lists, the title, filters, and sort stay in place; only the items scroll.
+- After saving, a bar appears with Done and Go to Saved Lists. It closes by itself after 6 seconds.
+
 ## App icon
 
 The icon at the top left of Home (and the browser tab icon) is a placeholder template.

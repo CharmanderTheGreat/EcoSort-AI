@@ -98,18 +98,38 @@ img.logo{width:44px;height:44px;border-radius:12px;background:none;object-fit:co
 .sortbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .menu{position:absolute;right:0;top:44px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:6px;min-width:190px;box-shadow:0 10px 30px #0f172a22;z-index:6}
 .menu button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:9px;font-size:13px}.menu .on{background:#059669;color:#fff}
+body.lock{overflow:hidden}
+body.lock #app{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(88px + env(safe-area-inset-bottom));overflow:hidden}
+.fit{display:flex;flex-direction:column;gap:10px;height:100%}.fit>*{flex:none}
+.fit .grow{flex:1 1 auto;min-height:0;overflow-y:auto}
+.fit .impact{margin:0;padding:14px 16px}.fit .impact b{font-size:32px;margin:2px 0 8px}.fit .stat{margin-bottom:10px}
+.fit .tiles div{padding:8px 4px}.fit .tiles strong{font-size:18px}
+.grow h2{margin:0 0 8px}.grow details{margin-bottom:8px;padding:12px 14px}.grow .card{margin-top:0}
+.acts{display:flex;gap:10px}.acts .btn{margin-top:0;flex:1;padding:14px 8px;font-size:13px}
+#scan #frame{aspect-ratio:auto;max-height:none;flex:1 1 auto;min-height:0;margin:0}.fit .demo{margin:0}
+#result .top{display:flex;gap:10px}
+#result .photo{width:112px;height:auto;aspect-ratio:1;margin:0;flex:none}
+#result .photo span{top:6px;right:6px;padding:3px 8px;font-size:11px}
+#result .tag{flex:1;margin:0;padding:10px;display:flex;flex-direction:column;justify-content:center;border-radius:18px}
+#result .tag b{font-size:24px;margin:2px 0}#result .tag svg{width:30px;height:30px;margin:0 auto}
+#result .card{margin:0;padding:12px}#result h2{margin:0 0 4px}
+#result .card ol{line-height:1.75;font-size:12.5px}#result .btn{margin:0;padding:13px}
+.est{display:flex;justify-content:space-between;align-items:center}.est b{display:block;font-size:24px}
+.sticky{position:sticky;top:0;z-index:7;background:#f8fafc;margin:-20px -18px 0;padding:20px 18px 10px;box-shadow:0 8px 8px -8px #0f172a22}
+#savedbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:456px;background:#fff;border:1.5px solid #059669;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px #0f172a2a;z-index:12;animation:pop .2s ease-out}
+#savedbar span{flex:1;font-size:13px;font-weight:700;color:#047857}#savedbar button{padding:10px 12px;border-radius:10px;font-size:13px}
 </style>
 </head>
 <body>
 <main id="app">
-<section id="home">
+<section id="home" class="fit">
   <div class="row between"><div class="row"><img class="logo" src="assets/icon.svg" alt="EcoSort AI app icon"><div><h1>EcoSort AI</h1><small>Smart Waste Classifier</small></div></div><span class="pill">SDG 12</span></div>
   <div class="impact"><p class="lbl">Estimated value of saved recyclables</p><b id="value"></b><div class="stat"><span id="pts"></span><span id="count"></span></div>
   <div class="tiles"><div><i style="background:#3b82f6"></i><strong id="nR">0</strong><small>Recyclable</small></div><div><i style="background:#10b981"></i><strong id="nB">0</strong><small>Bio</small></div><div><i style="background:#111827"></i><strong id="nS">0</strong><small>Residual</small></div></div></div>
-  <button class="btn dark" onclick="go('scan')">Scan Waste Now</button>
-  <button class="btn line" onclick="file.click()">Upload From Gallery</button>
-  <h2>Quick Segregation Guide (Tap to expand)</h2>
-  <details class="R" open><summary><i style="background:#3b82f6"></i>Blue Bin — Recyclable</summary>
+  <div class="acts"><button class="btn dark" onclick="newScan()">Scan Waste Now</button>
+  <button class="btn line" onclick="file.click()">Upload From Gallery</button></div>
+  <div class="grow"><h2>Quick Segregation Guide (Tap to expand)</h2>
+  <details class="R"><summary><i style="background:#3b82f6"></i>Blue Bin — Recyclable</summary>
     <p>Materials that can be collected, processed, and made into new products. They keep their value only when clean and dry.</p>
     <ul><li>Common materials: plastics such as PET and hard plastic, metals, glass, paper and cardboard.</li><li>General rule: empty it, rinse it, dry it.</li><li>Food or oil residue can spoil a whole batch.</li></ul></details>
   <details class="B"><summary><i style="background:#10b981"></i>Green Bin — Biodegradable</summary>
@@ -119,10 +139,11 @@ img.logo{width:44px;height:44px;border-radius:12px;background:none;object-fit:co
     <p>Waste that cannot practically be recycled or composted, so it usually ends up in a sanitary landfill.</p>
     <ul><li>Common types: multi-layer sachets and wrappers, soiled packaging, used diapers and napkins.</li><li>Wrap or bag it securely.</li><li>Reduce it by choosing refillable or reusable items.</li><li>Batteries, chemicals, and e-waste are special waste. Do not mix them in any of the three bins.</li></ul></details>
 <details class="card" id="prices"><summary>Junk shop price list (per piece)</summary><p><small>Initial estimates. Replace with prices from your local junk shop.</small></p><div id="priceRows"></div></details>
+</div>
 </section>
 
-<section id="scan" hidden>
-  <div class="row between"><button class="round" onclick="go('home')" aria-label="Back">&lt;</button><span class="pill">AI LIVE READY</span><button class="round" onclick="torch()" aria-label="Flash">⚡</button></div>
+<section id="scan" class="fit" hidden>
+  <div class="row between"><button class="round" onclick="history.back()" aria-label="Back">&lt;</button><span class="pill">AI LIVE READY</span><button class="round" onclick="torch()" aria-label="Flash">⚡</button></div>
   <div id="frame"><video id="video" autoplay playsinline muted></video><div id="camMsg"></div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
   <p class="demo">Center single waste item in frame</p>
   <div class="row" style="justify-content:space-around;margin-top:12px"><button class="side" onclick="file.click()">Gallery</button><button id="shutter" onclick="snap()" aria-label="Capture"></button><button class="side" onclick="flip()">Flip</button></div>
@@ -132,8 +153,9 @@ img.logo{width:44px;height:44px;border-radius:12px;background:none;object-fit:co
 <section id="result" hidden></section>
 <section id="saved" hidden></section>
 </main>
-<nav><button data-v="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-v="scan" onclick="go('scan')"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>Scan</button><button data-v="saved" onclick="go('saved')"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button></nav>
+<nav><button data-v="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button data-v="scan" onclick="tab('scan')"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg>Scan</button><button data-v="saved" onclick="go('saved')"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button></nav>
 <div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="savedbar" hidden role="status"><span>Saved to Local List ✓</span><button class="soft" onclick="closeBar()">Done</button><button class="dark" onclick="closeBar();go('saved')">Go to Saved Lists</button></div>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="file" accept="image/*" hidden>
 
@@ -174,15 +196,33 @@ async function classify(canvas){
  return {key:k,conf:ITEMS[k].conf};
 }
 
-function go(v){
- ['home','scan','result','saved'].forEach(s=>$(s).hidden=s!==v);
- const tab=v==='result'?'scan':v;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+let view='home',barT;
+function show(v){
+ view=v;
+ ['home','scan','result','saved'].forEach(x=>$(x).hidden=x!==v);
+ const t=v==='result'?'scan':v;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
+ document.body.classList.toggle('lock',v!=='saved');
  v==='scan'?startCam():stopCam();
  if(v==='home')renderHome();
  if(v==='saved')renderSaved();
- scrollTo(0,0);
+ if(v==='result')renderResult();
+ closeBar();scrollTo(0,0);
 }
+function go(v){
+ if(v===view)return;
+ try{if(view==='result')history.replaceState({v:view,cur:current},'');history.pushState({v},'')}catch(e){}
+ show(v);
+}
+function tab(v){v==='scan'&&current?go('result'):go(v)}
+function newScan(){go('scan');current=null}
+addEventListener('popstate',e=>{
+ const st=e.state||{v:'home'};$('overlay').hidden=true;
+ if(st.v==='result')current=st.cur||null;
+ show(st.v==='result'&&!current?'scan':st.v);
+});
+function showBar(){$('savedbar').hidden=false;clearTimeout(barT);barT=setTimeout(closeBar,6000)}
+function closeBar(){$('savedbar').hidden=true}
 function renderHome(){
  const n=c=>list.filter(i=>i.cat===c).length;
  $('value').textContent=peso(list.reduce((t,i)=>t+(i.cat==='R'?i.price*i.qty:0),0));
@@ -231,13 +271,15 @@ async function analyze(canvas){
 }
 function renderResult(){
  const c=current,it=ITEMS[c.key];
- $('result').className=c.cat;
- $('result').innerHTML=`<div class="row between"><button onclick="go('scan')">&lt; Classification Result</button><button id="saveBtn" class="savebtn" onclick="toggleSave()"></button></div>
- <div class="tag"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg><p>DETECTED ITEM: ${c.name.toUpperCase()}</p><b>${NAMES[c.cat].toUpperCase()}</b><p>Throw in: ${BINS[c.cat]}</p></div>
+ $('result').className='fit '+c.cat;
+ $('result').innerHTML=`<div class="row between"><button onclick="history.back()">&lt; Classification Result</button><button id="saveBtn" class="savebtn" onclick="toggleSave()"></button></div>
+ <div class="top">
  <div class="photo"><img src="${c.img}" alt="Scanned item"><span>${c.conf}% Match</span></div>
- ${c.cat==='R'?`<div class="card"><div class="row between" style="flex-wrap:wrap"><div><h2 style="margin:0">Estimated value</h2><small>${peso(c.price)} per piece</small></div><div class="row"><button class="step" id="minus" aria-label="Less" onclick="setQty(current.qty-1,1)" ${c.qty<2?'disabled':''}>−</button><input id="qty" aria-label="Quantity" type="number" min="1" max="9999" inputmode="numeric" value="${c.qty}" oninput="setQty(this.value)" onblur="this.value=current.qty"><button class="step" id="plus" aria-label="More" onclick="setQty(current.qty+1,1)">+</button></div></div><b id="total">${peso(c.price*c.qty)}</b><br><small>Initial estimate only. Junk shop prices vary by weight and location.</small></div>`:''}
- <div class="card"><h2 style="margin-top:0">Paano itapon nang tama:</h2><ol>${it.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="note">Tap Save to add this to Saved Lists (+10 pts)</div></div>
- <div class="row"><button class="btn dark" onclick="go('scan')">Scan Next Item</button><button class="btn soft" onclick="go('saved')">Go to Saved Lists</button></div>`;
+ <div class="tag"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg><p>DETECTED ITEM: ${c.name.toUpperCase()}</p><b>${NAMES[c.cat].toUpperCase()}</b><p>Throw in: ${BINS[c.cat]}</p></div>
+ </div>
+ ${c.cat==='R'?`<div class="card est"><div><small>Initial estimate • ${peso(c.price)} each</small><b id="total">${peso(c.price*c.qty)}</b></div><div class="row"><button class="step" id="minus" aria-label="Less" onclick="setQty(current.qty-1,1)" ${c.qty<2?'disabled':''}>−</button><input id="qty" aria-label="Quantity" type="number" min="1" max="9999" inputmode="numeric" value="${c.qty}" oninput="setQty(this.value)" onblur="this.value=current.qty"><button class="step" id="plus" aria-label="More" onclick="setQty(current.qty+1,1)">+</button></div></div>`:''}
+ <div class="card grow"><h2 style="margin-top:0">Paano itapon nang tama:</h2><ol>${it.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+ <div class="row"><button class="btn dark" onclick="newScan()">Scan Next Item</button><button class="btn soft" onclick="go('saved')">Go to Saved Lists</button></div>`;
  paintSave();
 }
 function paintSave(){const on=list.some(i=>i.id===current.id),b=$('saveBtn');b.textContent=on?'Saved ✓':'Save';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
@@ -250,8 +292,8 @@ function setQty(v,btn){
 }
 function toggleSave(){
  const i=list.findIndex(x=>x.id===current.id);
- if(i<0){list.unshift({...current});if(store())notify('<b>✓ Saved to Local List</b><br>CSV export and offline backup ready','top')}
- else{list.splice(i,1);store();notify('Removed from Saved Lists')}
+ if(i<0){list.unshift({...current});if(store())showBar()}
+ else{list.splice(i,1);store();closeBar();notify('Removed from Saved Lists')}
  paintSave();
 }
 const ago=t=>{const m=(Date.now()-t)/60000|0;return m<1?'just now':m<60?m+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'};
@@ -265,10 +307,10 @@ document.addEventListener('click',()=>{const m=$('sortMenu');if(m)m.hidden=true}
 document.addEventListener('keydown',e=>{const m=$('sortMenu');if(e.key==='Escape'&&m)m.hidden=true});
 function renderSaved(){
  const shown=list.filter(i=>filter==='all'||i.cat===filter).sort(SORTFN[sortBy]),off=list.length?'':'disabled';
- let h=`<div class="row between"><h1>Saved Lists</h1><button class="pill" style="background:#0f172a;color:#fff" onclick="exportCSV()" ${off}>Export CSV</button></div><div class="chips">`+
- [['all','All'],['R','Recyclable'],['B','Bio'],['S','Residual']].map(([k,t])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';renderSaved()" ${off}>${t}</button>`).join('')+'</div>';
- if(!list.length)h+=`<div class="empty"><h1>No Saved Captures Yet</h1><p><small>Items you save will appear here.</small></p><button class="btn green" onclick="go('scan')">Start Scanning Waste</button></div>`;
- else h+=`<div class="row between"><small>Showing ${shown.length} ${shown.length===1?'item':'items'}</small><div style="position:relative"><button class="sortbtn" onclick="toggleSort(event)" aria-haspopup="true" aria-expanded="false" aria-label="Sort: ${SORTS[sortBy]}" title="Sort: ${SORTS[sortBy]}"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M18 5v14M15 16l3 3 3-3"/></svg></button><div class="menu" id="sortMenu" hidden>${Object.entries(SORTS).map(([k,t])=>`<button class="${k===sortBy?'on':''}" onclick="setSort('${k}')">${t}</button>`).join('')}</div></div></div>`+shown.map(i=>`<div class="card item ${i.cat}"><img src="${i.img}" alt=""><div><b>${i.name}</b><br><small>${NAMES[i.cat]} • ${i.conf}% • ${ago(i.id)}</small>${i.cat==='R'?`<br><small>x${i.qty} = ${peso(i.price*i.qty)}</small>`:''}</div><button class="x" onclick="del(${i.id})" aria-label="Delete ${i.name}">✕</button></div>`).join('')+`<button class="btn" style="color:#ef4444" onclick="clearAll()">Clear All Saved Items</button>`;
+ let h=`<div class="sticky"><div class="row between"><h1>Saved Lists</h1><button class="pill" style="background:#0f172a;color:#fff" onclick="exportCSV()" ${off}>Export CSV</button></div><div class="chips">`+
+ [['all','All'],['R','Recyclable'],['B','Bio'],['S','Residual']].map(([k,t])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';renderSaved()" ${off}>${t}</button>`).join('')+'</div>'+(list.length?'':'</div>');
+ if(!list.length)h+=`<div class="empty"><h1>No Saved Captures Yet</h1><p><small>Items you save will appear here.</small></p><button class="btn green" onclick="newScan()">Start Scanning Waste</button></div>`;
+ else h+=`<div class="row between"><small>Showing ${shown.length} ${shown.length===1?'item':'items'}</small><div style="position:relative"><button class="sortbtn" onclick="toggleSort(event)" aria-haspopup="true" aria-expanded="false" aria-label="Sort: ${SORTS[sortBy]}" title="Sort: ${SORTS[sortBy]}"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M18 5v14M15 16l3 3 3-3"/></svg></button><div class="menu" id="sortMenu" hidden>${Object.entries(SORTS).map(([k,t])=>`<button class="${k===sortBy?'on':''}" onclick="setSort('${k}')">${t}</button>`).join('')}</div></div></div></div>`+shown.map(i=>`<div class="card item ${i.cat}"><img src="${i.img}" alt=""><div><b>${i.name}</b><br><small>${NAMES[i.cat]} • ${i.conf}% • ${ago(i.id)}</small>${i.cat==='R'?`<br><small>x${i.qty} = ${peso(i.price*i.qty)}</small>`:''}</div><button class="x" onclick="del(${i.id})" aria-label="Delete ${i.name}">✕</button></div>`).join('')+`<button class="btn" style="color:#ef4444" onclick="clearAll()">Clear All Saved Items</button>`;
  $('saved').innerHTML=h;
 }
 function del(id){
@@ -297,7 +339,8 @@ function exportCSV(){
  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n')],{type:'text/csv'}));
  a.download='ecosort-saved.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-go('home');
+try{history.replaceState({v:'home'},'')}catch(e){}
+show('home');
 </script>
 </body>
 </html>
