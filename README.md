@@ -5,11 +5,11 @@ ELECT IT-E1 Final Project, aligned with SDG 12 (Target 12.5).
 
 ## Group 3
 
-- Leosala, Steven James P.
-- Marapoc, Avryl Rohmer T.
 - Robinol, Albert Lawrence B.
-- San Juan, Dwayne Lawrence S.
 - Schofield, Luke Edward G.
+- Marapoc, Avryl Rohmer T.
+- San Juan, Dwayne Lawrence S.
+- Leosala, Steven James P.
 
 ## Current status
 
@@ -29,6 +29,7 @@ Do not present these results as real AI output.
 ## Files
 
 - `index.html` - the whole app (HTML, CSS, JavaScript)
+- `assets/icon.svg` - app icon template (placeholder)
 - `README.md` - this document
 
 ## Screens
@@ -38,7 +39,7 @@ Do not present these results as real AI output.
 | Home | Total estimated value, points, Scan, Upload, Segregation Guide, editable price list |
 | Scan | Light-mode camera with frame guide, Gallery, shutter, Flip, Flash |
 | Result | Photo, confidence, bin, disposal steps, Save button, value estimate |
-| Saved Lists | Filters, delete with undo, clear all, CSV export, empty state |
+| Saved Lists | Filters, sort menu (newest, oldest, value high to low, value low to high), delete with undo, clear all, CSV export, empty state |
 | Pop-ups | Uncertain Classification, delete confirmation, save and undo notices |
 
 The bottom navigation bar is on every screen and highlights the current section.
@@ -69,10 +70,20 @@ These are rough initial figures based on older and mixed published junk shop pri
 assumed item weights. Ask a local junk shop, then update the Junk shop price list on the Home screen.
 New prices apply to new scans; saved items keep the price they were saved with.
 
+## App icon
+
+The icon at the top left of Home (and the browser tab icon) is a placeholder template.
+Replace `assets/icon.svg` with the team icon. Keep the file name, a square 512 x 512 canvas,
+and the main artwork inside the inner 384 x 384 area. To use a PNG instead, change the two
+`assets/icon.svg` references in `index.html`.
+
 ## Design rules
 
 - Gray buttons are disabled and cannot be clicked. Clickable secondary buttons are white with a dark outline.
 - Quantity uses minus and plus buttons; minus is disabled at 1.
+- Every selected state (navigation tab, filter, sort option) uses the same green.
+- The Save button has no color until the item is saved, then it turns green.
+- Sorting by value places non-recyclable items at the value of zero.
 - Blue, green, and black mark the three bins. Disposal steps are in Taglish.
 
 ## Data and privacy

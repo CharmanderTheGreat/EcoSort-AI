@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EcoSort AI</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 [hidden]{display:none!important}
@@ -74,8 +75,7 @@ button:disabled,.chips button:disabled{background:#e2e8f0!important;border-color
 nav{box-shadow:0 -6px 20px #0f172a12;align-items:flex-end}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:9px}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [data-v=scan]{margin-top:-28px;background:#059669;color:#fff;border:4px solid #fff;border-radius:18px}
-nav [data-v=scan].on{background:#0f172a;color:#fff}
+nav .on{background:#059669;color:#fff}
 .tag{text-align:center;padding:26px 16px;margin-top:14px;border-radius:22px}.tag b{font-size:34px;margin:4px 0}.tag svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 .step{width:46px;height:46px;border-radius:12px;background:#0f172a;color:#fff;font-size:24px}
 #prices label{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
@@ -85,13 +85,27 @@ nav [data-v=scan].on{background:#0f172a;color:#fff}
 @keyframes sc{from{top:0}to{top:98%}}
 .modal,#toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;margin-top:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+img.logo{width:44px;height:44px;border-radius:12px;background:none;object-fit:cover}
+.impact{margin-bottom:8px}.impact .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.impact b{display:block;font-size:38px;margin:4px 0 12px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.stat span{background:#ffffff26;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles div{background:#ffffff1f;border-radius:14px;padding:12px 6px;text-align:center}
+.tiles strong{display:block;font-size:22px}.tiles small{color:#d1fae5;font-size:11px;font-weight:600}
+.tiles i{display:block;width:10px;height:10px;border-radius:50%;margin:0 auto 6px;border:2px solid #fff}
+.savebtn{padding:8px 14px;border-radius:20px;font-size:13px;background:#fff;border:1.5px solid #0f172a;color:#0f172a}
+.savebtn.on{background:#059669;border-color:#059669;color:#fff}
+.sortbtn{width:38px;height:38px;border-radius:10px;border:1.5px solid #0f172a;background:#fff;display:grid;place-items:center}
+.sortbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:absolute;right:0;top:44px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:6px;min-width:190px;box-shadow:0 10px 30px #0f172a22;z-index:6}
+.menu button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:9px;font-size:13px}.menu .on{background:#059669;color:#fff}
 </style>
 </head>
 <body>
 <main id="app">
 <section id="home">
-  <div class="row between"><div class="row"><div class="logo">✓</div><div><h1>EcoSort AI</h1><small>Smart Waste Classifier</small></div></div><span class="pill">SDG 12</span></div>
-  <div class="impact"><p>Estimated value of your saved recyclables</p><b id="value"></b><p><span id="pts"></span> <span id="count"></span></p><p id="tally"></p></div>
+  <div class="row between"><div class="row"><img class="logo" src="assets/icon.svg" alt="EcoSort AI app icon"><div><h1>EcoSort AI</h1><small>Smart Waste Classifier</small></div></div><span class="pill">SDG 12</span></div>
+  <div class="impact"><p class="lbl">Estimated value of saved recyclables</p><b id="value"></b><div class="stat"><span id="pts"></span><span id="count"></span></div>
+  <div class="tiles"><div><i style="background:#3b82f6"></i><strong id="nR">0</strong><small>Recyclable</small></div><div><i style="background:#10b981"></i><strong id="nB">0</strong><small>Bio</small></div><div><i style="background:#111827"></i><strong id="nS">0</strong><small>Residual</small></div></div></div>
   <button class="btn dark" onclick="go('scan')">Scan Waste Now</button>
   <button class="btn line" onclick="file.click()">Upload From Gallery</button>
   <h2>Quick Segregation Guide (Tap to expand)</h2>
@@ -173,8 +187,8 @@ function renderHome(){
  const n=c=>list.filter(i=>i.cat===c).length;
  $('value').textContent=peso(list.reduce((t,i)=>t+(i.cat==='R'?i.price*i.qty:0),0));
  $('pts').textContent=list.length*10+' pts';
- $('count').textContent='• '+list.length+' Items Saved';
- $('tally').textContent=`Recyclable: ${n('R')} | Bio: ${n('B')} | Residual: ${n('S')}`;
+ $('count').textContent=list.length+(list.length===1?' item saved':' items saved');
+ ['R','B','S'].forEach(c=>$('n'+c).textContent=n(c));
 }
 async function startCam(){
  stopCam();const run=camRun;$('camMsg').textContent='Starting camera...';$('camMsg').hidden=false;
@@ -218,7 +232,7 @@ async function analyze(canvas){
 function renderResult(){
  const c=current,it=ITEMS[c.key];
  $('result').className=c.cat;
- $('result').innerHTML=`<div class="row between"><button onclick="go('scan')">&lt; Classification Result</button><button id="saveBtn" class="pill" onclick="toggleSave()"></button></div>
+ $('result').innerHTML=`<div class="row between"><button onclick="go('scan')">&lt; Classification Result</button><button id="saveBtn" class="savebtn" onclick="toggleSave()"></button></div>
  <div class="tag"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg><p>DETECTED ITEM: ${c.name.toUpperCase()}</p><b>${NAMES[c.cat].toUpperCase()}</b><p>Throw in: ${BINS[c.cat]}</p></div>
  <div class="photo"><img src="${c.img}" alt="Scanned item"><span>${c.conf}% Match</span></div>
  ${c.cat==='R'?`<div class="card"><div class="row between" style="flex-wrap:wrap"><div><h2 style="margin:0">Estimated value</h2><small>${peso(c.price)} per piece</small></div><div class="row"><button class="step" id="minus" aria-label="Less" onclick="setQty(current.qty-1,1)" ${c.qty<2?'disabled':''}>−</button><input id="qty" aria-label="Quantity" type="number" min="1" max="9999" inputmode="numeric" value="${c.qty}" oninput="setQty(this.value)" onblur="this.value=current.qty"><button class="step" id="plus" aria-label="More" onclick="setQty(current.qty+1,1)">+</button></div></div><b id="total">${peso(c.price*c.qty)}</b><br><small>Initial estimate only. Junk shop prices vary by weight and location.</small></div>`:''}
@@ -226,7 +240,7 @@ function renderResult(){
  <div class="row"><button class="btn dark" onclick="go('scan')">Scan Next Item</button><button class="btn soft" onclick="go('saved')">Go to Saved Lists</button></div>`;
  paintSave();
 }
-function paintSave(){const on=list.some(i=>i.id===current.id),b=$('saveBtn');b.textContent=on?'Saved ✓':'Save';b.setAttribute('aria-pressed',on)}
+function paintSave(){const on=list.some(i=>i.id===current.id),b=$('saveBtn');b.textContent=on?'Saved ✓':'Save';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
 function setQty(v,btn){
  current.qty=Math.min(9999,Math.max(1,parseInt(v)||1));
  if(btn)$('qty').value=current.qty;
@@ -241,12 +255,20 @@ function toggleSave(){
  paintSave();
 }
 const ago=t=>{const m=(Date.now()-t)/60000|0;return m<1?'just now':m<60?m+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'};
+const SORTS={new:'Newest first',old:'Oldest first',hi:'Value: high to low',lo:'Value: low to high'};
+let sortBy='new';
+const val=i=>i.cat==='R'?i.price*i.qty:0;
+const SORTFN={new:(a,b)=>b.id-a.id,old:(a,b)=>a.id-b.id,hi:(a,b)=>val(b)-val(a)||b.id-a.id,lo:(a,b)=>val(a)-val(b)||b.id-a.id};
+function toggleSort(e){e.stopPropagation();const m=$('sortMenu');m.hidden=!m.hidden;e.currentTarget.setAttribute('aria-expanded',!m.hidden)}
+function setSort(k){sortBy=k;renderSaved()}
+document.addEventListener('click',()=>{const m=$('sortMenu');if(m)m.hidden=true});
+document.addEventListener('keydown',e=>{const m=$('sortMenu');if(e.key==='Escape'&&m)m.hidden=true});
 function renderSaved(){
- const shown=list.filter(i=>filter==='all'||i.cat===filter),off=list.length?'':'disabled';
+ const shown=list.filter(i=>filter==='all'||i.cat===filter).sort(SORTFN[sortBy]),off=list.length?'':'disabled';
  let h=`<div class="row between"><h1>Saved Lists</h1><button class="pill" style="background:#0f172a;color:#fff" onclick="exportCSV()" ${off}>Export CSV</button></div><div class="chips">`+
  [['all','All'],['R','Recyclable'],['B','Bio'],['S','Residual']].map(([k,t])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';renderSaved()" ${off}>${t}</button>`).join('')+'</div>';
  if(!list.length)h+=`<div class="empty"><h1>No Saved Captures Yet</h1><p><small>Items you save will appear here.</small></p><button class="btn green" onclick="go('scan')">Start Scanning Waste</button></div>`;
- else h+=`<small>Showing ${shown.length} items • Sorted by: Newest</small>`+shown.map(i=>`<div class="card item ${i.cat}"><img src="${i.img}" alt=""><div><b>${i.name}</b><br><small>${NAMES[i.cat]} • ${i.conf}% • ${ago(i.id)}</small>${i.cat==='R'?`<br><small>x${i.qty} = ${peso(i.price*i.qty)}</small>`:''}</div><button class="x" onclick="del(${i.id})" aria-label="Delete ${i.name}">✕</button></div>`).join('')+`<button class="btn" style="color:#ef4444" onclick="clearAll()">Clear All Saved Items</button>`;
+ else h+=`<div class="row between"><small>Showing ${shown.length} ${shown.length===1?'item':'items'}</small><div style="position:relative"><button class="sortbtn" onclick="toggleSort(event)" aria-haspopup="true" aria-expanded="false" aria-label="Sort: ${SORTS[sortBy]}" title="Sort: ${SORTS[sortBy]}"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M18 5v14M15 16l3 3 3-3"/></svg></button><div class="menu" id="sortMenu" hidden>${Object.entries(SORTS).map(([k,t])=>`<button class="${k===sortBy?'on':''}" onclick="setSort('${k}')">${t}</button>`).join('')}</div></div></div>`+shown.map(i=>`<div class="card item ${i.cat}"><img src="${i.img}" alt=""><div><b>${i.name}</b><br><small>${NAMES[i.cat]} • ${i.conf}% • ${ago(i.id)}</small>${i.cat==='R'?`<br><small>x${i.qty} = ${peso(i.price*i.qty)}</small>`:''}</div><button class="x" onclick="del(${i.id})" aria-label="Delete ${i.name}">✕</button></div>`).join('')+`<button class="btn" style="color:#ef4444" onclick="clearAll()">Clear All Saved Items</button>`;
  $('saved').innerHTML=h;
 }
 function del(id){
