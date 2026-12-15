@@ -95,7 +95,8 @@ and the main artwork inside the inner 384 x 384 area. To use a PNG instead, chan
 - Every selected state (navigation tab, filter, sort option) uses the same green.
 - The Save button has no color until the item is saved, then it turns green.
 - Sorting by value places non-recyclable items at the value of zero.
-- Blue, green, and black mark the three bins. Disposal steps are in Taglish.
+- Blue, green, black, and purple mark the four categories. Purple is this app's own label for e-waste, which goes to a collection point and not a regular bin.
+- Disposal steps are in Taglish.
 
 ## Data and privacy
 
@@ -111,13 +112,28 @@ Each saved item counts as 10 points. Removing an item removes its points.
 ## Adding the real model
 
 1. Train an image model in Teachable Machine. Use one class per item
-   (for example: pet, can, box, banana, sachet) plus a "not waste" class.
+   (for example: pet, can, box, banana, sachet, battery, charger) plus a "not waste" class.
 2. Export it as TensorFlow.js and place the files in a `model` folder.
 3. Add the TensorFlow.js and Teachable Machine scripts. Save local copies so it works offline.
 4. Replace the body of `classify(canvas)` so it returns `{ key, conf }`, where `key` matches
    an entry in `ITEMS` and `conf` is 0 to 100. Results below 70 show the uncertain pop-up.
-5. Remove the Demo mode line and its dropdown options code.
+5. Set `MODEL_READY` to true in `index.html`. This hides Demo mode and shows AI LIVE READY.
 6. Serve over HTTP or HTTPS, because model files cannot be loaded from a direct file open.
+
+## For the model developer
+
+Everything below is fake until replaced. Search `index.html` for `TODO(MODEL)`.
+
+1. `classify(canvas)` ignores the photo. The item comes from the Demo mode dropdown or at random.
+2. Every `conf` value inside `ITEMS` (96, 98, 93, 94, 91, 92, 90) is a hard-coded sample percentage.
+   The "% Match" on screen comes from these. A real model must return its own confidence.
+3. `MODEL_READY` is false, so the app shows DEMO MODE. Set it to true after connecting the model.
+4. Return `{ key, conf }`. `key` must match an `ITEMS` entry name, and unknown keys (for example a
+   "not waste" class) show the Uncertain popup. `conf` is 0 to 100.
+5. The 70 percent threshold is hard-coded in `analyze()` as `r.conf<70`.
+6. The canvas passed to `classify` is the shrunken photo (max 360 px). Resize it to the model input.
+7. Categories are now four: Recyclable, Biodegradable, Residual, E-Waste. The dataset needs
+   e-waste classes.
 
 ## Not yet done
 
@@ -129,3 +145,6 @@ Each saved item counts as 10 points. Removing an item removes its points.
 
 Functional Requirement 10 says confident results are saved automatically. The app now saves
 only when the user taps Save. Update the report to match.
+
+The app now has a fourth category, E-Waste. Update Functional Requirement 3, the flow diagram,
+the wireframe, and the dataset plan in the report to match.

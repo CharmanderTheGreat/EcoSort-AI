@@ -118,6 +118,10 @@ body.lock #app{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(88px 
 .sticky{position:sticky;top:0;z-index:7;background:#f8fafc;margin:-20px -18px 0;padding:20px 18px 10px;box-shadow:0 8px 8px -8px #0f172a22}
 #savedbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:456px;background:#fff;border:1.5px solid #059669;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px #0f172a2a;z-index:12;animation:pop .2s ease-out}
 #savedbar span{flex:1;font-size:13px;font-weight:700;color:#047857}#savedbar button{padding:10px 12px;border-radius:10px;font-size:13px}
+.E{--c:#6d28d9;--bg:#f5f3ff;--bd:#c4b5fd;--dot:#7c3aed;--g:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+details.E{background:var(--bg);border-color:var(--bd);color:var(--c)}.E summary i{background:#7c3aed!important}
+.tiles{grid-template-columns:repeat(4,1fr);gap:8px}.chips{gap:6px}.chips button{padding:8px 11px;font-size:12.5px}
+.pill.warnpill{background:#fef3c7;color:#b45309}
 </style>
 </head>
 <body>
@@ -125,7 +129,7 @@ body.lock #app{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(88px 
 <section id="home" class="fit">
   <div class="row between"><div class="row"><img class="logo" src="assets/icon.svg" alt="EcoSort AI app icon"><div><h1>EcoSort AI</h1><small>Smart Waste Classifier</small></div></div><span class="pill">SDG 12</span></div>
   <div class="impact"><p class="lbl">Estimated value of saved recyclables</p><b id="value"></b><div class="stat"><span id="pts"></span><span id="count"></span></div>
-  <div class="tiles"><div><i style="background:#3b82f6"></i><strong id="nR">0</strong><small>Recyclable</small></div><div><i style="background:#10b981"></i><strong id="nB">0</strong><small>Bio</small></div><div><i style="background:#111827"></i><strong id="nS">0</strong><small>Residual</small></div></div></div>
+  <div class="tiles"><div><i style="background:#3b82f6"></i><strong id="nR">0</strong><small>Recyclable</small></div><div><i style="background:#10b981"></i><strong id="nB">0</strong><small>Bio</small></div><div><i style="background:#111827"></i><strong id="nS">0</strong><small>Residual</small></div><div><i style="background:#7c3aed"></i><strong id="nE">0</strong><small>E-Waste</small></div></div></div>
   <div class="acts"><button class="btn dark" onclick="newScan()">Scan Waste Now</button>
   <button class="btn line" onclick="file.click()">Upload From Gallery</button></div>
   <div class="grow"><h2>Quick Segregation Guide (Tap to expand)</h2>
@@ -137,17 +141,20 @@ body.lock #app{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(88px 
     <ul><li>Common sources: kitchen scraps, leftover food, fruit and vegetable peels, leaves and garden trimmings.</li><li>Keep plastic, metal, and glass out.</li><li>Drain liquids and cover the bin to limit odor and pests.</li></ul></details>
   <details class="S"><summary><i style="background:#f59e0b"></i>Black Bin — Residual</summary>
     <p>Waste that cannot practically be recycled or composted, so it usually ends up in a sanitary landfill.</p>
-    <ul><li>Common types: multi-layer sachets and wrappers, soiled packaging, used diapers and napkins.</li><li>Wrap or bag it securely.</li><li>Reduce it by choosing refillable or reusable items.</li><li>Batteries, chemicals, and e-waste are special waste. Do not mix them in any of the three bins.</li></ul></details>
+    <ul><li>Common types: multi-layer sachets and wrappers, soiled packaging, used diapers and napkins.</li><li>Wrap or bag it securely.</li><li>Reduce it by choosing refillable or reusable items.</li><li>Chemicals and other hazardous waste should not be mixed with regular bins.</li></ul></details>
+  <details class="E"><summary><i style="background:#7c3aed"></i>Purple Bin — E-Waste</summary>
+    <p>Discarded electrical and electronic items, including batteries. They contain metals and chemicals that can harm soil and water, and some parts can be recovered.</p>
+    <ul><li>Common items: old phones, chargers and cables, batteries, earphones, small appliances.</li><li>Keep them out of regular bins and bring them to an e-waste collection point.</li><li>Remove batteries when possible and delete personal data from gadgets first.</li></ul></details>
 <details class="card" id="prices"><summary>Junk shop price list (per piece)</summary><p><small>Initial estimates. Replace with prices from your local junk shop.</small></p><div id="priceRows"></div></details>
 </div>
 </section>
 
 <section id="scan" class="fit" hidden>
-  <div class="row between"><button class="round" onclick="history.back()" aria-label="Back">&lt;</button><span class="pill">AI LIVE READY</span><button class="round" onclick="torch()" aria-label="Flash">⚡</button></div>
+  <div class="row between"><button class="round" onclick="history.back()" aria-label="Back">&lt;</button><span class="pill" id="aiState"></span><button class="round" onclick="torch()" aria-label="Flash">⚡</button></div>
   <div id="frame"><video id="video" autoplay playsinline muted></video><div id="camMsg"></div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
   <p class="demo">Center single waste item in frame</p>
   <div class="row" style="justify-content:space-around;margin-top:12px"><button class="side" onclick="file.click()">Gallery</button><button id="shutter" onclick="snap()" aria-label="Capture"></button><button class="side" onclick="flip()">Flip</button></div>
-  <p class="demo">Demo mode (no model yet): <select id="pick"><option value="random">Random</option></select></p>
+  <p class="demo" id="demoRow">Demo mode (no model yet): <select id="pick"><option value="random">Random</option></select></p>
 </section>
 
 <section id="result" hidden></section>
@@ -161,18 +168,24 @@ body.lock #app{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(88px 
 
 <script>
 const $=id=>document.getElementById(id), file=$('file');
-const NAMES={R:'Recyclable',B:'Biodegradable',S:'Residual'};
-const BINS={R:'BLUE BIN (Recyclables)',B:'GREEN BIN (Nabubulok)',S:'BLACK / GRAY BIN'};
-/* price = estimated junk shop value in PHP per piece. Edit to match your local junk shop. */
+const NAMES={R:'Recyclable',B:'Biodegradable',S:'Residual',E:'E-Waste'};
+const BINS={R:'BLUE BIN (Recyclables)',B:'GREEN BIN (Nabubulok)',S:'BLACK / GRAY BIN',E:'PURPLE BIN / E-WASTE DROP-OFF'};
+/* TODO(MODEL): set to true once the trained model is connected in classify(). It hides Demo mode and shows AI LIVE READY. */
+const MODEL_READY=false;
+/* TODO(MODEL): every "conf" below is a HARD-CODED sample percentage used only by Demo mode. A real model returns its own confidence.
+   price = estimated junk shop value in PHP per piece. Edit to match your local junk shop. */
 const ITEMS={
  pet:{name:'Plastic Bottle',cat:'R',price:0.40,conf:96,steps:['Ubusin ang laman ng bote.', 'Banlawan para walang amoy at peste.', 'Pisain para tipid sa space.', 'Ihulog sa Blue Recyclable bin.']},
  can:{name:'Soda Can',cat:'R',price:0.80,conf:98,steps:['Ubusin ang laman ng lata.', 'Banlawan ang natirang matamis.', 'Pisain nang maingat (ingat sa matalim).', 'Ihulog sa Blue Recyclable bin.']},
  box:{name:'Carton Box',cat:'R',price:1.50,conf:93,steps:['Alisin ang pagkain at tape.', 'Panatilihing tuyo.', 'I-flatten ang karton.', 'Ihulog sa Blue Recyclable bin.']},
  banana:{name:'Banana Peel',cat:'B',conf:94,steps:['Ihiwalay sa plastic na balot.', 'Patuluin ang sabaw o liquid.', 'Puwedeng gawing compost sa bakuran.', 'Ihulog sa Green bin.']},
  sachet:{name:'Foil Sachet',cat:'S',conf:91,steps:['Multi-layer plastic ito, hindi basta nare-recycle.', 'Panatilihing tuyo at naka-bag.', 'Optional: isiksik ang malinis na sachet sa ecobrick.', 'Ihulog sa Black bin.']},
+ battery:{name:'Used Battery',cat:'E',conf:92,steps:['Huwag itapon sa regular na basurahan.','Takpan ng tape ang dulo (terminals) ng battery.','Ilagay sa hiwalay at tuyong lalagyan.','Dalhin sa e-waste collection point.']},
+ charger:{name:'Charger / Cable',cat:'E',conf:90,steps:['Huwag ihalo sa ibang basura.','Ipunin ang sirang charger, cable, at gadget.','Burahin muna ang personal na data kung gadget.','Dalhin sa e-waste collection point.']},
  unsure:{name:'Unclear photo (test popup)',conf:54}
 };
 for(const k in ITEMS)$('pick').add(new Option(ITEMS[k].name,k));
+$('aiState').textContent=MODEL_READY?'AI LIVE READY':'DEMO MODE';$('aiState').classList.toggle('warnpill',!MODEL_READY);$('demoRow').hidden=MODEL_READY;
 
 let list=[];try{list=JSON.parse(localStorage.getItem('ecosort'))||[]}catch(e){}
 const store=()=>{try{localStorage.setItem('ecosort',JSON.stringify(list));return true}catch(e){notify('Storage is full or blocked. This will not be kept after closing.');return false}};
@@ -189,10 +202,11 @@ function setPrice(k,el){
  el.value=ITEMS[k].price;
 }
 
-/* MODEL HOOK: replace the body with TensorFlow.js inference. Return {key, conf}. */
+/* TODO(MODEL): DEMO ONLY. This ignores the photo: the item comes from the dropdown or at random, and conf is the hard-coded value in ITEMS.
+   Replace the body with real inference and return {key, conf}: key = ITEMS entry name (unknown keys show the Uncertain popup), conf = 0 to 100. */
 async function classify(canvas){
  let k=$('pick').value;
- if(k==='random'){const a=['pet','can','box','banana','sachet'];k=a[Math.random()*a.length|0]}
+ if(k==='random'){const a=['pet','can','box','banana','sachet','battery','charger'];k=a[Math.random()*a.length|0]}
  return {key:k,conf:ITEMS[k].conf};
 }
 
@@ -228,7 +242,7 @@ function renderHome(){
  $('value').textContent=peso(list.reduce((t,i)=>t+(i.cat==='R'?i.price*i.qty:0),0));
  $('pts').textContent=list.length*10+' pts';
  $('count').textContent=list.length+(list.length===1?' item saved':' items saved');
- ['R','B','S'].forEach(c=>$('n'+c).textContent=n(c));
+ ['R','B','S','E'].forEach(c=>$('n'+c).textContent=n(c));
 }
 async function startCam(){
  stopCam();const run=camRun;$('camMsg').textContent='Starting camera...';$('camMsg').hidden=false;
@@ -264,7 +278,7 @@ async function analyze(canvas){
  $('modal').innerHTML=`<div class="scanning"><img src="${canvas.toDataURL('image/jpeg',.7)}" alt=""></div><h1>Analyzing...</h1>`;
  $('overlay').hidden=false;await new Promise(f=>setTimeout(f,900));$('overlay').hidden=true;
  let r;try{r=await classify(canvas)}catch(e){return notify('The model failed to run. Reload and try again.')}
- if(r.conf<70)return ask('<div class="warn">!</div><h1>Uncertain Classification</h1>',`Confidence score is below 70% (${r.conf}%). Please retake photo in better lighting with a single waste item centered.`,'Retake Photo','dark',()=>go('scan'));
+ if(r.conf<70||!ITEMS[r.key])return ask('<div class="warn">!</div><h1>Uncertain Classification</h1>',`Confidence score is below 70% (${r.conf}%). Please retake photo in better lighting with a single waste item centered.`,'Retake Photo','dark',()=>go('scan'));
  const it=ITEMS[r.key];
  current={id:Date.now(),key:r.key,name:it.name,cat:it.cat,conf:r.conf,qty:1,price:it.price||0,img:canvas.toDataURL('image/jpeg',.7)};
  renderResult();go('result');
@@ -308,7 +322,7 @@ document.addEventListener('keydown',e=>{const m=$('sortMenu');if(e.key==='Escape
 function renderSaved(){
  const shown=list.filter(i=>filter==='all'||i.cat===filter).sort(SORTFN[sortBy]),off=list.length?'':'disabled';
  let h=`<div class="sticky"><div class="row between"><h1>Saved Lists</h1><button class="pill" style="background:#0f172a;color:#fff" onclick="exportCSV()" ${off}>Export CSV</button></div><div class="chips">`+
- [['all','All'],['R','Recyclable'],['B','Bio'],['S','Residual']].map(([k,t])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';renderSaved()" ${off}>${t}</button>`).join('')+'</div>'+(list.length?'':'</div>');
+ [['all','All'],['R','Recyclable'],['B','Bio'],['S','Residual'],['E','E-Waste']].map(([k,t])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';renderSaved()" ${off}>${t}</button>`).join('')+'</div>'+(list.length?'':'</div>');
  if(!list.length)h+=`<div class="empty"><h1>No Saved Captures Yet</h1><p><small>Items you save will appear here.</small></p><button class="btn green" onclick="newScan()">Start Scanning Waste</button></div>`;
  else h+=`<div class="row between"><small>Showing ${shown.length} ${shown.length===1?'item':'items'}</small><div style="position:relative"><button class="sortbtn" onclick="toggleSort(event)" aria-haspopup="true" aria-expanded="false" aria-label="Sort: ${SORTS[sortBy]}" title="Sort: ${SORTS[sortBy]}"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M18 5v14M15 16l3 3 3-3"/></svg></button><div class="menu" id="sortMenu" hidden>${Object.entries(SORTS).map(([k,t])=>`<button class="${k===sortBy?'on':''}" onclick="setSort('${k}')">${t}</button>`).join('')}</div></div></div></div>`+shown.map(i=>`<div class="card item ${i.cat}"><img src="${i.img}" alt=""><div><b>${i.name}</b><br><small>${NAMES[i.cat]} • ${i.conf}% • ${ago(i.id)}</small>${i.cat==='R'?`<br><small>x${i.qty} = ${peso(i.price*i.qty)}</small>`:''}</div><button class="x" onclick="del(${i.id})" aria-label="Delete ${i.name}">✕</button></div>`).join('')+`<button class="btn" style="color:#ef4444" onclick="clearAll()">Clear All Saved Items</button>`;
  $('saved').innerHTML=h;
